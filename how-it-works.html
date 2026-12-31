@@ -36,20 +36,20 @@
   <p>All of it is in the <a href="https://github.com/NakkT/know-your-rights/tree/main">know-your-rights repository on GitHub</a>. Click a file to read it.</p>
   <ul>
     <li><a href="https://github.com/NakkT/know-your-rights/blob/main/pipeline/build_corpus.py"><code>pipeline/build_corpus.py</code></a>: document processing and chunking (downloads the PDFs, keeps page numbers).</li>
-    <li><a href="https://github.com/NakkT/know-your-rights/blob/main/pipeline/embed.mjs"><code>pipeline/embed.mjs</code></a>: embeddings and the vector store (<code>data/vectors.bin</code>, <code>data/guide_vectors.bin</code>, <code>data/index.json</code>).</li>
-    <li><a href="https://github.com/NakkT/know-your-rights/blob/main/js/retrieve.js"><code>js/retrieve.js</code></a>: retrieval and ranking, shared by the website and the test script.</li>
-    <li><a href="https://github.com/NakkT/know-your-rights/blob/main/js/app.js"><code>js/app.js</code></a>: the chat page, answer cards, citations and the optional Claude answer.</li>
+    <li><a href="https://github.com/NakkT/know-your-rights/blob/main/pipeline/embed.py"><code>pipeline/embed.py</code></a>: embeddings and the vector store (<code>data/vectors.bin</code>, <code>data/guide_vectors.bin</code>, <code>data/index.json</code>).</li>
+    <li><a href="https://github.com/NakkT/know-your-rights/blob/main/py/retrieve.py"><code>py/retrieve.py</code></a>: retrieval and ranking, shared by the website and the test script.</li>
+    <li><a href="https://github.com/NakkT/know-your-rights/blob/main/py/app.py"><code>py/app.py</code></a>: the chat page, answer cards, citations and the optional Claude answer.</li>
     <li><a href="https://github.com/NakkT/know-your-rights/blob/main/data/guide.json"><code>data/guide.json</code></a>: the plain-English "what it means" and "why it's your right" explainers.</li>
     <li><a href="https://github.com/NakkT/know-your-rights/blob/main/data/notes.json"><code>data/notes.json</code></a>: notes shown under a quote when that law has since been changed, repealed or limited by a court.</li>
     <li><a href="https://github.com/NakkT/know-your-rights/blob/main/pipeline/scan_fixes.py"><code>pipeline/scan_fixes.py</code></a>: corrections for letters the government's scans misread.</li>
-    <li><a href="https://github.com/NakkT/know-your-rights/blob/main/pipeline/eval.mjs"><code>pipeline/eval.mjs</code></a>: asks 51 sample questions and checks each answer cites the right provision and shows the right explainer.</li>
+    <li><a href="https://github.com/NakkT/know-your-rights/blob/main/pipeline/eval.py"><code>pipeline/eval.py</code></a>: asks 51 sample questions and checks each answer cites the right provision and shows the right explainer.</li>
     <li><a href="https://github.com/NakkT/know-your-rights/blob/main/pipeline/make_audio.py"><code>pipeline/make_audio.py</code></a>: reads the transcript aloud with Kokoro, an open-source voice model, to make the recording above.</li>
   </ul>
   <pre>cd rights/pipeline
-npm install
+pip install -r requirements.txt
 python3 build_corpus.py   # download + chunk  -> data/chunks.json
-node embed.mjs            # embed            -> data/vectors.bin, guide_vectors.bin, index.json
-node eval.mjs             # check retrieval on sample questions
+python3 embed.py          # embed            -> data/vectors.bin, guide_vectors.bin, index.json
+python3 eval.py           # check retrieval on sample questions
 python3 make_audio.py     # optional: remake the voice recording</pre>
 
   <h2>Transcript</h2>

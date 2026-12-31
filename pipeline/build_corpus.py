@@ -6,7 +6,7 @@ out page by page, works out which Article / Section / Amendment / Title each
 line belongs to, and cuts the text into overlapping chunks that each remember
 their document, provision, printed page number, PDF page number and a link.
 
-Output: ../data/chunks.json (read by embed.mjs, then by the website).
+Output: ../data/chunks.json (read by embed.py, then by the website).
 
 Run:  pip install pdfplumber wordfreq
       python3 build_corpus.py            (downloads into ./sources/)

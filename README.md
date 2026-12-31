@@ -30,7 +30,11 @@ Every citation also gives the PDF page and links to `...pdf#page=N`.
 | huggingface.co | the search model, never legal text or code | widely used host of open-source models |
 | api.anthropic.com | only if you add your own Anthropic key | sends the question to Anthropic; the key stays in memory and is forgotten when the page closes |
 
-The search software itself is in `vendor/transformers/`, so no code runs from other websites.
+The page is written in Python (`py/`), run in the browser by
+[MicroPython](https://micropython.org) (`vendor/micropython/`). The model itself is run by
+transformers.js (`vendor/transformers/`), a JavaScript library, and `boot.js` is the small
+piece of JavaScript that starts Python. All of it is stored here, so no code runs from
+other websites.
 
 ## How it works (RAG)
 
@@ -44,22 +48,23 @@ The search software itself is in `vendor/transformers/`, so no code runs from ot
    into chunks of up to ~900 characters on sentence boundaries with ~150 characters of
    overlap. Each chunk keeps its document, provision, printed pages, PDF pages and link.
    Output: `data/chunks.json` (631 chunks).
-2. **Embeddings** (`pipeline/embed.mjs`). Each chunk, prefixed with its document and
+2. **Embeddings** (`pipeline/embed.py`). Each chunk, prefixed with its document and
    provision name, is turned into a 384-number vector by `Xenova/bge-small-en-v1.5`
-   (8-bit ONNX, CLS pooling, normalized) using transformers.js. The plain-English guide
+   (8-bit ONNX, CLS pooling, normalized) using ONNX Runtime; the website runs the same
+   model with transformers.js. The plain-English guide
    (`data/guide.json`, 54 explainers) is embedded too: one vector for each explainer's
    meaning and one for each sample question.
 3. **Vector store**. `data/vectors.bin` is a Float32 matrix (631 x 384) and
    `data/guide_vectors.bin` holds the guide vectors; `data/index.json` records the model and
    settings. GitHub Pages only serves static files, so the browser downloads these (~1 MB)
-   and searches them itself with an exact scan, which takes milliseconds at this size.
-4. **Retrieval** (`js/retrieve.js`). The browser embeds the question with the same model and
+   and searches them itself with an exact scan, which takes under a second at this size.
+4. **Retrieval** (`py/retrieve.py`). The browser embeds the question with the same model and
    the BGE query prefix, then scores every chunk:
    `0.55 x semantic cosine + 0.30 x best guide match for that provision + 0.15 x BM25 keywords`
    (each rescaled 0-1). It keeps at most 2 chunks per provision and returns the top 6. A provision
    asked for by name ("14th amendment", "Title VII", "section 703 of the Civil Rights Act") goes
    first. If the model can't load, keyword search still works, with a warning.
-5. **Answer** (`js/app.js`). The best-matching explainer gives "What it means" and "Why it's
+5. **Answer** (`py/app.py`). The best-matching explainer gives "What it means" and "Why it's
    your right"; "Where this comes from" quotes the retrieved official text with its citation.
    Weak matches get a warning, questions these documents do not cover say so and point
    somewhere useful, and anything else gets "No clear match". "What has changed since" and the
@@ -75,10 +80,10 @@ the quoted passages are always the official text.
 
 ```
 cd pipeline
-npm ci                    # installs the exact versions in package-lock.json
-python3 build_corpus.py   # needs pdfplumber and wordfreq
-node embed.mjs
-node eval.mjs             # 51 sample questions; checks the provision cited and the explainer shown
+pip install -r requirements.txt
+python3 build_corpus.py
+python3 embed.py          # downloads the model into models/ the first time
+python3 eval.py           # 51 sample questions; checks the provision cited and the explainer shown
 python3 make_audio.py     # optional: remake the voice walkthrough (needs kokoro-onnx, soundfile, ffmpeg)
 ```
 
