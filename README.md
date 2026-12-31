@@ -85,3 +85,7 @@ python3 make_audio.py     # optional: remake the voice walkthrough (needs kokoro
 `audio/` has a spoken walkthrough of all of this and its transcript (also on `how-it-works.html`).
 `pipeline/make_audio.py` makes the recording from the transcript with Kokoro, an open-source
 text-to-speech model that runs on your own computer (voice `af_heart`).
+
+## How it's built
+
+`python how_its_built.py` explains the project piece by piece.
